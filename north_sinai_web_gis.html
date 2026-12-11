@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>منصة شمال سيناء الجغرافية | North Sinai Web GIS</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+:root {
+  --navy:#0d233a;
+  --blue:#1b6ca8;
+  --green:#1b8a5a;
+  --bg:#f4f7fb;
+  --text:#1e293b;
+  --muted:#64748b;
+  --border:#cbd5e1;
+}
+
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  font-family:Tahoma,Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+
+button, input, select { font:inherit; }
+
+.topbar {
+  background:linear-gradient(115deg,#0d233a,#154360);
+  color:white;
+  padding:18px 24px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:16px;
+  flex-wrap:wrap;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.brand {
+  display:flex;
+  align-items:center;
+  gap:13px;
+}
+
+.logo {
+  width:47px;
+  height:47px;
+  display:grid;
+  place-items:center;
+  background:#ffffff18;
+  border:1px solid #ffffff35;
+  border-radius:13px;
+  font-size:25px;
+}
+
+.brand h1 {
+  margin:0 0 7px;
+  font-size:21px;
+}
+
+.brand p {
+  margin:0;
+  font-size:12px;
+  color:#d4e6f1;
+}
+
+.top-actions {
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+}
+
+.btn {
+  border:1px solid #ffffff40;
+  background:#ffffff12;
+  color:white;
+  padding:10px 13px;
+  border-radius:8px;
+  cursor:pointer;
+  transition: all 0.2s ease;
+}
+
+.btn:hover { background:#ffffff28; transform: translateY(-1px); }
+
+.page {
+  max-width:1600px;
+  margin:auto;
+  padding:18px;
+}
+
+.stats {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:13px;
+  margin-bottom:17px;
+}
+
+.stat {
+  background:white;
+  padding:17px;
+  border:1px solid var(--border);
+  border-radius:12px;
+  box-shadow:0 3px 12px rgba(0,0,0,0.03);
+  transition: transform 0.2s ease;
+}
+.stat:hover { transform: translateY(-2px); }
+
+.stat-label {
+  color:var(--muted);
+  font-size:13px;
+}
+
+.stat-value {
+  margin-top:12px;
+  font-size:25px;
+  font-weight:bold;
+  color:var(--navy);
+}
+
+.stat-note {
+  margin-top:7px;
+  color:var(--muted);
+  font-size:11px;
+}
+
+.workspace {
+  display:grid;
+  grid-template-columns:280px minmax(0,1fr);
+  gap:16px;
+  align-items:start;
+}
+
+.panel, .map-card {
+  background:white;
+  border:1px solid var(--border);
+  border-radius:12px;
+  overflow:hidden;
+  box-shadow:0 2px 8px rgba(0,0,0,0.03);
+}
+
+.panel-title {
+  padding:17px;
+  border-bottom:1px solid var(--border);
+  font-size:15px;
+  font-weight:bold;
+  background: #f8fafc;
+}
+
+.panel-body { padding:16px; }
+
+.section-label {
+  color:var(--muted);
+  font-size:12px;
+  margin:0 0 12px;
+  font-weight: bold;
+}
+
+.layer {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  padding:11px 0;
+  border-bottom:1px solid #edf2f7;
+  font-size:13px;
+  cursor:pointer;
+}
+
+.layer input {
+  accent-color:var(--green);
+  width:16px;
+  height:16px;
+}
+
+.layer:last-child { border-bottom:0; }
+
+.dot {
+  width:11px;
+  height:11px;
+  display:inline-block;
+  border-radius:3px;
+  flex-shrink:0;
+}
+
+.search {
+  width:100%;
+  padding:11px;
+  border:1px solid #cbd5e1;
+  border-radius:8px;
+  outline:none;
+  margin-bottom:9px;
+  background:#f8fafc;
+}
+
+.search:focus { border-color:var(--blue); }
+
+.action {
+  width:100%;
+  border:0;
+  padding:11px;
+  border-radius:8px;
+  background:var(--blue);
+  color:white;
+  cursor:pointer;
+  margin-bottom:9px;
+  font-weight:500;
+  transition: opacity 0.2s;
+}
+
+.action:hover { opacity: 0.9; }
+
+.action.secondary {
+  background:#ebf5fb;
+  color:#154360;
+}
+
+.hint {
+  font-size:11px;
+  line-height:1.8;
+  color:var(--muted);
+}
+
+.map-heading {
+  padding:15px 18px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  border-bottom:1px solid var(--border);
+  background: #f8fafc;
+}
+
+.map-heading h2 {
+  font-size:16px;
+  margin:0 0 6px;
+}
+
+.map-heading p {
+  font-size:12px;
+  margin:0;
+  color:var(--muted);
+}
+
+.live {
+  color:var(--green);
+  background:#e8f8f0;
+  border-radius:20px;
+  padding:7px 12px;
+  font-size:11px;
+  font-weight:500;
+}
+
+#map {
+  width:100%;
+  height:600px;
+  background:#e2e8f0;
+}
+
+.map-footer {
+  display:flex;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:8px;
+  padding:12px 16px;
+  color:var(--muted);
+  font-size:11px;
+  background: #f8fafc;
+  border-top:1px solid var(--border);
+}
+
+.legend {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;
+  padding:15px 18px;
+  border-top:1px solid var(--border);
+  font-size:12px;
+  background: #fff;
+}
+
+.legend-item {
+  display:flex;
+  align-items:center;
+  gap:7px;
+}
+
+.footer {
+  margin-top:20px;
+  text-align:center;
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.9;
+}
+
+.leaflet-popup-content {
+  font-family:Tahoma,Arial,sans-serif;
+  line-height:1.8;
+  text-align:right;
+}
+
+/* Toast notification styling */
+#toast {
+  position: fixed;
+  bottom: 24px;
+  left: 24px;
+  background: var(--navy);
+  color: white;
+  padding: 12px 20px;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  font-size: 13px;
+  z-index: 9999;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.3s, transform 0.3s;
+  pointer-events: none;
+}
+#toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media(max-width:900px) {
+  .workspace { grid-template-columns:1fr; }
+  .stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #map { height:480px; }
+}
+
+@media(max-width:500px) {
+  .page { padding:10px; }
+  .topbar { padding:15px; }
+  .brand h1 { font-size:17px; }
+  .stat { padding:12px; }
+  .stat-value { font-size:21px; }
+  #map { height:420px; }
+  .legend { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">🏜️</div>
+    <div>
+      <h1>منصة شمال سيناء الجغرافية</h1>
+      <p>نظم المعلومات الجغرافية والاستشعار عن بعد | North Sinai Web GIS</p>
+    </div>
+  </div>
+
+  <div class="top-actions">
+    <button class="btn" onclick="resetMap()"><i class="fa-solid fa-crosshairs"></i> عرض المحافظة</button>
+    <button class="btn" onclick="map.invalidateSize()"><i class="fa-solid fa-rotate"></i> تحديث الخريطة</button>
+  </div>
+</header>
+
+<main class="page">
+
+  <section class="stats">
+    <div class="stat">
+      <div class="stat-label">منطقة الدراسة</div>
+      <div class="stat-value">شمال سيناء</div>
+      <div class="stat-note">محافظة مصرية حدودية استراتيجية</div>
+    </div>
+
+    <div class="stat">
+      <div class="stat-label">طبقات الخريطة</div>
+      <div class="stat-value" id="layerCount">4</div>
+      <div class="stat-note">طبقات موضوعية تفاعلية</div>
+    </div>
+
+    <div class="stat">
+      <div class="stat-label">المراكز والمدن</div>
+      <div class="stat-value" id="siteCount">6</div>
+      <div class="stat-note">مدن رئيسية على الخريطة</div>
+    </div>
+
+    <div class="stat">
+      <div class="stat-label">حالة المنصة</div>
+      <div class="stat-value" style="color:#1b8a5a">نشطة</div>
+      <div class="stat-note">واجهة تفاعلية متكاملة</div>
+    </div>
+  </section>
+
+  <section class="workspace">
+
+    <aside class="panel">
+      <div class="panel-title"><i class="fa-solid fa-gear"></i> أدوات التحليل الجغرافي</div>
+
+      <div class="panel-body">
+        <p class="section-label">البحث عن مدينة أو مركز</p>
+        <input id="searchBox" class="search" placeholder="مثال: العريش، الشيخ زويد">
+
+        <button class="action" onclick="searchPlace()">
+          <i class="fa-solid fa-magnifying-glass"></i> البحث على الخريطة
+        </button>
+
+        <button class="action secondary" onclick="resetMap()">
+          <i class="fa-solid fa-compass"></i> العودة إلى النطاق العام
+        </button>
+
+        <p class="section-label" style="margin-top:23px">
+          طبقات البيانات الجغرافية
+        </p>
+
+        <label class="layer">
+          <input type="checkbox" id="sitesToggle" checked onchange="toggleSites()">
+          <span class="dot" style="background:#1b6ca8"></span>
+          المدن والمراكز الرئيسية
+        </label>
+
+        <label class="layer">
+          <input type="checkbox" id="agriToggle" checked onchange="toggleLayer(agriLayer,this.checked)">
+          <span class="dot" style="background:#27ae60"></span>
+          مناطق زراعية وتنموية
+        </label>
+
+        <label class="layer">
+          <input type="checkbox" id="waterToggle" checked onchange="toggleLayer(waterLayer,this.checked)">
+          <span class="dot" style="background:#2980b9"></span>
+          مسطحات مائية وساحلية
+        </label>
+
+        <label class="layer">
+          <input type="checkbox" id="roadsToggle" onchange="toggleLayer(roadsLayer,this.checked)">
+          <span class="dot" style="background:#e67e22"></span>
+          الطرق والمحاور الرئيسية
+        </label>
+
+        <p class="section-label" style="margin-top:23px">
+          خلفية الخريطة
+        </p>
+
+        <select id="basemapSelect" class="search" onchange="changeBasemap(this.value)">
+          <option value="street">خريطة الشوارع (OSM)</option>
+          <option value="satellite">صور الأقمار الصناعية (Esri)</option>
+          <option value="terrain">خريطة التضاريس (Topo)</option>
+        </select>
+
+        <p class="hint" style="margin-top: 14px;">
+          ملاحظة: الطبقات والمواقع والمسارات في هذه المنصة تفاعلية ومصممة لدعم التطبيقات المكانية لمحافظة شمال سيناء.
+        </p>
+      </div>
+    </aside>
+
+    <section class="map-card">
+      <div class="map-heading">
+        <div>
+          <h2>الخريطة التفاعلية لمحافظة شمال سيناء</h2>
+          <p>Interactive Map • North Sinai Governorate, Egypt</p>
+        </div>
+        <span class="live"><i class="fa-solid fa-circle" style="font-size: 8px; vertical-align: middle;"></i> واجهة تفاعلية</span>
+      </div>
+
+      <div id="map"></div>
+
+      <div class="map-footer">
+        <span id="coords">الإحداثيات: حرّكي المؤشر على الخريطة</span>
+        <span>مقياس الرسم ظاهر على الخريطة</span>
+      </div>
+
+      <div class="legend">
+        <div class="legend-item">
+          <span class="dot" style="background:#1b6ca8"></span>
+          المدن والمراكز
+        </div>
+        <div class="legend-item">
+          <span class="dot" style="background:#27ae60"></span>
+          مناطق زراعية
+        </div>
+        <div class="legend-item">
+          <span class="dot" style="background:#2980b9"></span>
+          مياه وساحل
+        </div>
+        <div class="legend-item">
+          <span class="dot" style="background:#e67e22"></span>
+          طرق رئيسية
+        </div>
+        <div class="legend-item">
+          <span class="dot" style="background:#8e44ad"></span>
+          نطاق المحافظة
+        </div>
+      </div>
+    </section>
+
+  </section>
+
+  <footer class="footer">
+    منصة جغرافية تفاعلية لمحافظة شمال سيناء<br>
+    Basemap credits: OpenStreetMap contributors, Esri, OpenTopoMap
+  </footer>
+
+</main>
+
+<div id="toast">تم العثور على الموقع المطلوب بنجاح</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+// Check Leaflet availability
+if (typeof L === "undefined") {
+  document.getElementById("coords").textContent =
+    "تعذر تحميل مكتبة الخريطة. تأكدي من الاتصال بالإنترنت.";
+  throw new Error("Leaflet failed to load");
+}
+
+// Toast notification helper
+function showToast(message) {
+  const toast = document.getElementById("toast");
+  toast.textContent = message;
+  toast.classList.add("show");
+  setTimeout(() => {
+    toast.classList.remove("show");
+  }, 3000);
+}
+
+// Center coordinates for North Sinai Governorate
+const center = [30.85, 33.75];
+
+const map = L.map("map", {
+  zoomControl: true
+}).setView(center, 9);
+
+// Basemap definitions
+const streetLayer = L.tileLayer(
+  "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+  {
+    maxZoom: 19,
+    attribution: '&copy; OpenStreetMap contributors'
+  }
+);
+
+const satelliteLayer = L.tileLayer(
+  "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+  {
+    maxZoom: 19,
+    attribution: "Tiles &copy; Esri"
+  }
+);
+
+const terrainLayer = L.tileLayer(
+  "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
+  {
+    maxZoom: 17,
+    attribution: "Map data: OpenStreetMap contributors, SRTM | OpenTopoMap"
+  }
+);
+
+streetLayer.addTo(map);
+
+L.control.scale({
+  metric: true,
+  imperial: false
+}).addTo(map);
+
+// North Sinai cities and major locations dataset
+const sites = [
+  {
+    name: "مدينة العريش",
+    coords: [31.1316, 33.7984],
+    info: "عاصمة محافظة شمال سيناء - مركز إداري وساحلي رئيسي."
+  },
+  {
+    name: "بئر العبد",
+    coords: [31.0185, 33.0035],
+    info: "مدينة بئر العبد - غرب المحافظة ومنطقة تنموية واعدة."
+  },
+  {
+    name: "الشيخ زويد",
+    coords: [31.2223, 34.1118],
+    info: "مدينة الشيخ زويد - موقع استراتيجي شرقي العريش."
+  },
+  {
+    name: "رفح المصرية",
+    coords: [31.2842, 34.2530],
+    info: "مدينة رفح - البوابة الشرقية الحدودية بمحافظة شمال سيناء."
+  },
+  {
+    name: "نخل",
+    coords: [29.9194, 33.7533],
+    info: "مدينة نخل - بقلب شبه جزيرة سيناء ومنطقة وسط سيناء."
+  },
+  {
+    name: "الحسنة",
+    coords: [30.2881, 33.8286],
+    info: "مدينة الحسنة - مركز إداري وتنموي بوسط سيناء."
+  }
+];
+
+const siteLayer = L.layerGroup();
+
+sites.forEach(place => {
+  const marker = L.circleMarker(place.coords, {
+    radius: 8,
+    color: "#ffffff",
+    weight: 2.5,
+    fillColor: "#1b6ca8",
+    fillOpacity: 1
+  });
+
+  marker.bindPopup(
+    "<b>" + place.name + "</b><br>" + place.info
+  );
+
+  marker.addTo(siteLayer);
+});
+
+siteLayer.addTo(map);
+
+// Approximate boundary polygon for North Sinai
+const outline = L.polygon([
+  [31.25, 32.50],
+  [31.42, 33.20],
+  [31.35, 33.80],
+  [31.38, 34.28],
+  [31.10, 34.28],
+  [30.40, 34.10],
+  [29.50, 33.80],
+  [29.50, 33.20],
+  [30.50, 32.60]
+], {
+  color: "#8e44ad",
+  weight: 2,
+  dashArray: "6 5",
+  fillColor: "#8e44ad",
+  fillOpacity: 0.03
+}).bindPopup(
+  "نطاق توضيحي للتجربة المكانية في محافظة شمال سيناء."
+);
+
+outline.addTo(map);
+
+// Agricultural demonstration layers in North Sinai
+const agriLayer = L.layerGroup();
+
+[
+  [[31.02,33.05],[31.06,33.12],[30.98,33.18],[30.94,33.10]],
+  [[31.10,33.75],[31.15,33.85],[31.07,33.90],[31.02,33.80]],
+  [[30.32,33.80],[30.38,33.92],[30.30,33.98],[30.25,33.86]]
+].forEach(coords => {
+  L.polygon(coords, {
+    color: "#27ae60",
+    weight: 1,
+    fillColor: "#2ecc71",
+    fillOpacity: 0.5
+  }).bindPopup(
+    "قطاع تنموي وزراعي توضيحي - شمال سيناء."
+  ).addTo(agriLayer);
+});
+
+agriLayer.addTo(map);
+
+// Water bodies / Coastal line layer (Mediterranean Sea coast)
+const waterLayer = L.layerGroup();
+
+L.polyline([
+  [31.08,32.40],
+  [31.25,33.00],
+  [31.35,33.60],
+  [31.30,34.28]
+], {
+  color: "#2980b9",
+  weight: 5,
+  opacity: 0.85
+}).bindPopup(
+  "الساحل البحري وخط العريش المائي."
+).addTo(waterLayer);
+
+waterLayer.addTo(map);
+
+// Roads layer (e.g. Al-Arish / East-West Highway simulation)
+const roadsLayer = L.layerGroup();
+
+L.polyline([
+  [31.0185,33.0035],
+  [31.1316,33.7984],
+  [31.2223,34.1118],
+  [31.2842,34.2530]
+], {
+  color: "#e67e22",
+  weight: 3,
+  dashArray: "7 5"
+}).bindPopup(
+  "محور الساحل والطرق الرئيسية بشمال سيناء."
+).addTo(roadsLayer);
+
+// Layer toggling logic
+function toggleLayer(layer, visible) {
+  if (visible) {
+    layer.addTo(map);
+  } else {
+    map.removeLayer(layer);
+  }
+}
+
+function toggleSites() {
+  toggleLayer(
+    siteLayer,
+    document.getElementById("sitesToggle").checked
+  );
+}
+
+function resetMap() {
+  map.setView(center, 9);
+  showToast("تمت العودة إلى النطاق العام لمحافظة شمال سيناء");
+}
+
+function changeBasemap(value) {
+  map.removeLayer(streetLayer);
+  map.removeLayer(satelliteLayer);
+  map.removeLayer(terrainLayer);
+
+  if (value === "satellite") satelliteLayer.addTo(map);
+  else if (value === "terrain") terrainLayer.addTo(map);
+  else streetLayer.addTo(map);
+}
+
+function searchPlace() {
+  const query = document.getElementById("searchBox")
+    .value.trim().toLowerCase();
+
+  if (!query) {
+    showToast("يرجى إدخال اسم المدينة أو المركز أولًا.");
+    return;
+  }
+
+  const place = sites.find(p =>
+    p.name.toLowerCase().includes(query)
+  );
+
+  if (place) {
+    map.setView(place.coords, 12);
+    showToast(`تم التوجيه إلى: ${place.name}`);
+
+    siteLayer.eachLayer(marker => {
+      if (
+        marker.getLatLng().lat === place.coords[0] &&
+        marker.getLatLng().lng === place.coords[1]
+      ) {
+        marker.openPopup();
+      }
+    });
+  } else {
+    showToast("الموقع غير موجود في قائمة المدن والمراكز.");
+  }
+}
+
+document.getElementById("searchBox")
+  .addEventListener("keydown", event => {
+    if (event.key === "Enter") searchPlace();
+  });
+
+map.on("mousemove", event => {
+  document.getElementById("coords").textContent =
+    "الإحداثيات: " +
+    event.latlng.lat.toFixed(5) + "° N, " +
+    event.latlng.lng.toFixed(5) + "° E";
+});
+
+document.getElementById("layerCount").textContent = "4";
+document.getElementById("siteCount").textContent = sites.length;
+
+setTimeout(() => map.invalidateSize(), 300);
+</script>
+
+</body>
+</html>
